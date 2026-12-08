@@ -18,7 +18,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from prabe_common import MinMax, PRABE_CFG                                      # noqa: E402
+from prabe_common import MinMax, PRABE_CFG, claim                                      # noqa: E402
 from prabe_models import (set_seed, build_prabe, build_ae_mlp, build_lstm_ad, fit,  # noqa: E402
                           recon_score, lstm_ad_score, classical_scores)
 
@@ -109,4 +109,6 @@ if __name__ == "__main__":
     for pid in pids:
         if (OUT / f"Daily-count z__{pid}.npz").exists():
             continue                                  # resume support
+        if not claim(OUT / pid):
+            continue                                  # another worker has this resident
         run_resident(pid)

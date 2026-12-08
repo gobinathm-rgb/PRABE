@@ -1,4 +1,4 @@
-# TIHM real-world validation (Section 5.9)
+# TIHM real-world validation (Section V-I)
 
 Data: TIHM (Palermo et al., Scientific Data 10:606, 2023), Zenodo doi:10.5281/zenodo.7622128, CC BY 4.0.
 Download TIHM_Dataset.zip from https://zenodo.org/records/7622128 and unzip it.

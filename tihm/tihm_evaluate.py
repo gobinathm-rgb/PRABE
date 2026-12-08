@@ -157,7 +157,7 @@ print("\n", sleep.round(3).to_string())
 # %% training log ----------------------------------------------------------------
 ep = [R["PRABE"][p]["extra"] for p in PIDS]
 print("\nPRABE epochs run: mean %.1f, at cap %d/%d; seconds mean %.0f" % (
-    np.mean([e["epochs_run"] for e in ep]), sum(e["epochs_run"] >= 100 for e in ep), len(ep),
+    np.mean([e["epochs_run"] for e in ep]), sum(e["epochs_run"] >= 200 for e in ep), len(ep),
     np.mean([e["seconds"] for e in ep])))
 
 # %% figure ------------------------------------------------------------------------

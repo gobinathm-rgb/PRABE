@@ -21,13 +21,13 @@ import numpy as np
 from tensorflow import keras
 from prabe_common import (USERS, SEEDS, FEATURES, MODALITIES, CLINICAL_FEATURES, PRABE_CFG,
                           load_user, fit_scaler, make_split_sequences, save_run, MinMax, SCORE_PATH,
-                          split_mask)
+                          split_mask, claim)
 from prabe_models import (set_seed, build_prabe, build_ae_mlp, build_lstm_ad, fit,
                           recon_score, lstm_ad_score, classical_scores)
 from phase5_prabe_training import run_prabe
 
 L = PRABE_CFG["seq_len"]
-ABLATION_SEEDS = [0]          # set to SEEDS (3 seeds) for the final paper run
+ABLATION_SEEDS = SEEDS        # 3 seeds, as in the main comparison
 
 
 def user_sequences(user, cols=FEATURES, seq_len=L, scaler=None):
@@ -70,9 +70,9 @@ def run_baselines():
 
 # %% [markdown]
 # ## B. Personalisation test
-# The paper's central claim is that a per-user model beats a population model.
-# Here a single LSTM-AE (same architecture as PRABE) is trained on the pooled
-# training days of all five users, with a pooled scaler.
+# Is a per-user model actually needed? A single LSTM-AE (same architecture as
+# PRABE) is trained on the pooled training days of all five users, with a pooled
+# scaler, and compared with PRABE under a per-user and a population threshold.
 
 # %%
 def run_personalisation():
@@ -139,6 +139,8 @@ def run_ablations(only=None):
             for seed in ABLATION_SEEDS:
                 if (SCORE_PATH / f"{name}__{user}__s{seed}.npz").exists():
                     continue                       # already done (resume support)
+                if not claim(SCORE_PATH / f"{name}__{user}__s{seed}"):
+                    continue                       # another worker has this run
                 t0 = time.time()
                 run_prabe(user, seed, method=name, **kw)
                 print(f"{name:28s} {user:14s} s{seed}  {time.time() - t0:.0f}s")

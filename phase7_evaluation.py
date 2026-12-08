@@ -239,7 +239,7 @@ def bar_ci(t, b, title, name):
         ax.errorbar(t.pr_auc[m], yi, xerr=[[t.pr_auc[m] - b.ci_lo[m]], [b.ci_hi[m] - t.pr_auc[m]]],
                     color=TEXT, capsize=3, lw=1)
         ax.text(b.ci_hi[m] + 0.01, yi, f"{t.pr_auc[m]:.3f}", va="center", fontsize=8, color=TEXT)
-    ax.set_yticks(y, order)
+    ax.set_yticks(y, [o.replace("IsolationForest", "Isolation Forest") for o in order])
     ax.set_xlabel("PR-AUC (mean over users; bars = 95% day-block bootstrap CI)")
     ax.set_xlim(0, min(1.0, b.ci_hi.max() + 0.12))
     ax.grid(axis="y", visible=False)
@@ -256,7 +256,7 @@ for m, r in pts.iterrows():
     col = BLUE if m == "PRABE" else GRAY
     ax.scatter(r.false_alarms_per_day, r.event_recall, s=46, color=col, edgecolor="white",
                linewidth=1.5, zorder=3)
-    ax.annotate(m, (r.false_alarms_per_day, r.event_recall), xytext=(5, 3),
+    ax.annotate(m.replace("IsolationForest", "Isolation Forest"), (r.false_alarms_per_day, r.event_recall), xytext=(5, 3),
                 textcoords="offset points", fontsize=7, color=TEXT)
 ax.set_xlabel("False alarms per day (lower is better)")
 ax.set_ylabel("Event recall (higher is better)")
@@ -297,7 +297,7 @@ tf = tables["TableF_event_recall_by_type"][["PRABE", best_base]]
 fig, ax = plt.subplots(figsize=(6.0, 2.8))
 x = np.arange(len(tf))
 ax.bar(x - 0.2, tf["PRABE"], width=0.38, color=BLUE, label="PRABE")
-ax.bar(x + 0.2, tf[best_base], width=0.38, color=ORANGE, label=best_base)
+ax.bar(x + 0.2, tf[best_base], width=0.38, color=ORANGE, label=best_base.replace("IsolationForest", "Isolation Forest"))
 ax.set_xticks(x, [i.replace("_", "\n") for i in tf.index], fontsize=7)
 ax.set_ylabel("Event recall")
 ax.set_ylim(0, 1.05)

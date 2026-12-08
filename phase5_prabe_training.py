@@ -7,10 +7,11 @@
 # * Settings below are the ones to report in the paper (Table "Training configuration").
 
 # %%
+import os
 import time
 import numpy as np
 from prabe_common import (USERS, SEEDS, FEATURES, PRABE_CFG, load_user, fit_scaler,
-                          make_split_sequences, save_run, save_json, TABLE_PATH)
+                          make_split_sequences, save_run, save_json, TABLE_PATH, SCORE_PATH, claim)
 from prabe_models import set_seed, build_prabe, fit, recon_score
 
 print("PRABE configuration:", PRABE_CFG)
@@ -39,9 +40,11 @@ if __name__ == "__main__":
     log = []
     for user in USERS:
         for seed in SEEDS:
+            if not claim(SCORE_PATH / f"PRABE__{user}__s{seed}"):
+                continue                           # another worker has this run
             t0 = time.time()
             _, h = run_prabe(user, seed)
             h_short = {k: h[k] for k in ("epochs_run", "best_epoch", "best_val_loss", "n_params", "n_train")}
             log.append(dict(user=user, seed=seed, seconds=round(time.time() - t0, 1), **h_short))
             print(log[-1])
-    save_json(log, TABLE_PATH / "phase5_training_log.json")
+    save_json(log, TABLE_PATH / f"phase5_training_log_{os.getpid()}.json")

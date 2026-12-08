@@ -54,7 +54,7 @@ CLINICAL_FEATURES = ["heart_rate_mean", "heart_rate_std", "heart_rate_min", "hea
 
 # PRABE hyper-parameters (report THESE in the paper)
 PRABE_CFG = dict(seq_len=8, units=64, latent=32, dropout=0.2, lr=1e-3,
-                 batch_size=32, max_epochs=100, patience=7)
+                 batch_size=32, max_epochs=200, patience=7)
 CONFORMAL_ALPHA = 0.01               # 99th-percentile (conformal) threshold
 PERIODS = {"night": (0, 6), "morning": (6, 12), "afternoon": (12, 18), "evening": (18, 24)}
 
@@ -206,6 +206,16 @@ def save_run(method, user, seed, seq_len, cal_scores, cal_end_min, test, extra=N
              test_scores=test["scores"], test_y=test["y"], test_end=test["end"],
              test_end_min=test["end_min"], test_day=test["day"],
              extra=json.dumps(extra or {}, default=float))
+
+
+def claim(path):
+    """Atomically claim one job so several worker processes can share a queue.
+    Returns True if this process should run the job."""
+    try:
+        os.close(os.open(str(path) + ".lock", os.O_CREAT | os.O_EXCL))
+        return True
+    except FileExistsError:
+        return False
 
 
 def save_json(obj, path):
